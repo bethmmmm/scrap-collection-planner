@@ -1,0 +1,9 @@
+{
+  "name": "scrap-collection-planner",
+  "version": "1.0.0",
+  "description": "When can I book my scrap collection? A date planner for people taking a private plate off before scrapping a car.",
+  "private": true,
+  "scripts": {
+    "test": "node test.js"
+  }
+}

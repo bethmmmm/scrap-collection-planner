@@ -1,0 +1,347 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>When can I book my scrap collection?</title>
+<style>
+  /* Page styling for the standalone test page only; not needed when embedding. */
+  body { margin: 0; padding: 8px 16px; font-family: system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif; background: #F4F6F9; }
+
+  /* ------------------------------------------------------------------
+     Private plate & scrap collection date planner
+     Everything is scoped to .ppp so it can be embedded in a blog post
+     without clashing with the site's own styles.
+     Brand colours: change the variables below.
+     ------------------------------------------------------------------ */
+  .ppp {
+    --ppp-ink: #14213D;
+    --ppp-muted: #4A5568;
+    --ppp-line: #D9DCE3;
+    --ppp-bg: #FFFFFF;
+    --ppp-soft: #F4F6F9;
+    --ppp-accent: #1F6FEB;
+    --ppp-accent-ink: #FFFFFF;
+    --ppp-warn-bg: #FFF4E5;
+    --ppp-warn-ink: #7A4100;
+    --ppp-radius: 12px;
+    font-family: inherit;
+    color: var(--ppp-ink);
+    background: var(--ppp-bg);
+    border: 1px solid var(--ppp-line);
+    border-radius: var(--ppp-radius);
+    padding: 24px;
+    max-width: 720px;
+    margin: 24px auto;
+    line-height: 1.5;
+    box-sizing: border-box;
+  }
+  .ppp *, .ppp *::before, .ppp *::after { box-sizing: border-box; }
+  .ppp h2 { font-size: 1.4rem; margin: 0 0 4px; line-height: 1.25; }
+  .ppp .ppp-intro { color: var(--ppp-muted); margin: 0 0 20px; }
+  .ppp fieldset { border: 0; padding: 0; margin: 0 0 18px; }
+  .ppp legend, .ppp .ppp-label { font-weight: 600; display: block; margin-bottom: 8px; }
+  .ppp input[type="date"] {
+    font: inherit; color: inherit; padding: 10px 12px; border: 1px solid var(--ppp-line);
+    border-radius: 8px; background: var(--ppp-bg); min-width: 220px;
+  }
+  .ppp .ppp-radios { display: flex; flex-wrap: wrap; gap: 10px; }
+  .ppp .ppp-radio {
+    display: flex; align-items: center; gap: 8px; padding: 10px 14px; border: 1px solid var(--ppp-line);
+    border-radius: 8px; cursor: pointer; background: var(--ppp-bg);
+  }
+  .ppp .ppp-radio:has(input:checked) { border-color: var(--ppp-accent); background: var(--ppp-soft); }
+  .ppp details { margin: 0 0 18px; }
+  .ppp summary { cursor: pointer; font-weight: 600; color: var(--ppp-accent); }
+  .ppp details .ppp-hint { margin: 8px 0; }
+  .ppp .ppp-hint { color: var(--ppp-muted); font-size: 0.92rem; }
+  .ppp button, .ppp .ppp-btn {
+    font: inherit; font-weight: 600; border: 0; border-radius: 8px; padding: 12px 18px;
+    background: var(--ppp-accent); color: var(--ppp-accent-ink); cursor: pointer; text-decoration: none;
+    display: inline-block;
+  }
+  .ppp .ppp-btn-secondary { background: var(--ppp-soft); color: var(--ppp-ink); border: 1px solid var(--ppp-line); }
+  .ppp button:focus-visible, .ppp .ppp-btn:focus-visible, .ppp input:focus-visible, .ppp summary:focus-visible {
+    outline: 3px solid var(--ppp-accent); outline-offset: 2px;
+  }
+  .ppp .ppp-error { color: #B42318; font-weight: 600; margin: 8px 0 0; }
+  .ppp .ppp-results { margin-top: 24px; border-top: 1px solid var(--ppp-line); padding-top: 20px; }
+  .ppp .ppp-results[hidden] { display: none; }
+  .ppp ol.ppp-timeline { list-style: none; margin: 0 0 20px; padding: 0; }
+  .ppp ol.ppp-timeline li {
+    position: relative; padding: 0 0 18px 34px; border-left: 2px solid var(--ppp-line); margin-left: 9px;
+  }
+  .ppp ol.ppp-timeline li:last-child { border-left-color: transparent; padding-bottom: 0; }
+  .ppp ol.ppp-timeline li::before {
+    content: ""; position: absolute; left: -10px; top: 2px; width: 18px; height: 18px; border-radius: 50%;
+    background: var(--ppp-bg); border: 3px solid var(--ppp-accent);
+  }
+  .ppp .ppp-step-date { font-weight: 700; font-size: 1.05rem; }
+  .ppp .ppp-step-title { font-weight: 600; }
+  .ppp .ppp-step-body { color: var(--ppp-muted); margin: 2px 0 0; }
+  .ppp .ppp-key { background: var(--ppp-soft); border-radius: 8px; padding: 14px 16px; margin: 0 0 16px; }
+  .ppp .ppp-key strong { display: block; }
+  .ppp .ppp-warn { background: var(--ppp-warn-bg); color: var(--ppp-warn-ink); border-radius: 8px; padding: 12px 16px; margin: 0 0 16px; }
+  .ppp .ppp-actions { display: flex; flex-wrap: wrap; gap: 10px; margin: 0 0 16px; }
+  .ppp .ppp-small { font-size: 0.85rem; color: var(--ppp-muted); margin: 12px 0 0; }
+  @media (max-width: 480px) {
+    .ppp { padding: 18px; }
+    .ppp input[type="date"] { width: 100%; min-width: 0; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ===== Embed from here ===== -->
+<section class="ppp" id="ppp" aria-labelledby="ppp-title"
+         data-quote-url="https://www.scrapcarcomparison.co.uk/">
+  <h2 id="ppp-title">When can I book my scrap collection?</h2>
+  <p class="ppp-intro">Taking your private plate off first? Enter the date you apply and we’ll show when your paperwork should arrive, and the earliest date you can book collection without losing your plate.</p>
+
+  <form id="ppp-form" novalidate>
+    <fieldset>
+      <label class="ppp-label" for="ppp-apply">When did you apply, or when will you apply, to take your plate off?</label>
+      <input type="date" id="ppp-apply" name="apply" required>
+    </fieldset>
+
+    <fieldset>
+      <legend>How are you applying?</legend>
+      <div class="ppp-radios">
+        <label class="ppp-radio"><input type="radio" name="method" value="online" id="ppp-m-online" checked> Online</label>
+        <label class="ppp-radio"><input type="radio" name="method" value="post" id="ppp-m-post"> By post</label>
+      </div>
+    </fieldset>
+
+    <details>
+      <summary>Already have your V778? Use its expiry date</summary>
+      <p class="ppp-hint">Your V778 retention document shows the date your right to the plate ends. Leave this blank and we’ll estimate it as 10 years from your application.</p>
+      <label class="ppp-label" for="ppp-expiry">V778 expiry date</label>
+      <input type="date" id="ppp-expiry" name="expiry">
+    </details>
+
+    <button type="submit">Show my dates</button>
+    <p class="ppp-error" id="ppp-error" role="alert" hidden></p>
+  </form>
+
+  <div class="ppp-results" id="ppp-results" aria-live="polite" hidden></div>
+</section>
+<!-- ===== Embed to here (plus the <style> and <script>) ===== -->
+
+<script>
+(function () {
+  "use strict";
+
+  /* ---------------- Rules (from GOV.UK, checked 17 Dec 2026) ----------------
+     - Online: the number is removed immediately if no inspection is needed.
+     - New log book (V5C): can take 4 to 6 weeks to arrive.
+     - You must have the V778 and new log book before you scrap or sell the car.
+     - V778: right to the number for 10 years; renew up to 28 days before expiry.
+     Source: https://www.gov.uk/personalised-vehicle-registration-numbers
+  ---------------------------------------------------------------------------- */
+  var RULES = {
+    logbookMinDays: 28,      // 4 weeks
+    logbookMaxDays: 42,      // 6 weeks
+    retentionYears: 10,
+    renewWindowDays: 28
+  };
+
+  // ---------- Date helpers (local dates at noon to avoid DST/timezone slips) ----------
+  function parseISO(str) {
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(str || "")) return null;
+    var p = str.split("-").map(Number);
+    var d = new Date(p[0], p[1] - 1, p[2], 12, 0, 0);
+    if (d.getFullYear() !== p[0] || d.getMonth() !== p[1] - 1 || d.getDate() !== p[2]) return null;
+    return d;
+  }
+  function addDays(d, n) { var r = new Date(d); r.setDate(r.getDate() + n); return r; }
+  function addYears(d, n) {
+    var r = new Date(d);
+    var m = r.getMonth();
+    r.setFullYear(r.getFullYear() + n);
+    if (r.getMonth() !== m) r.setDate(0); // 29 Feb -> 28 Feb
+    return r;
+  }
+  function sameDay(a, b) { return a.getFullYear() === b.getFullYear() && a.getMonth() === b.getMonth() && a.getDate() === b.getDate(); }
+  function fmt(d) {
+    return d.toLocaleDateString("en-GB", { weekday: "short", day: "numeric", month: "long", year: "numeric" });
+  }
+  function ymd(d) {
+    return d.getFullYear() + String(d.getMonth() + 1).padStart(2, "0") + String(d.getDate()).padStart(2, "0");
+  }
+
+  // ---------- Pure planning logic ----------
+  function computePlan(applyStr, method, expiryStr, todayDate) {
+    var apply = parseISO(applyStr);
+    if (!apply) return { error: "Enter the date you applied, or plan to apply." };
+    var today = todayDate || new Date();
+    today = new Date(today.getFullYear(), today.getMonth(), today.getDate(), 12);
+
+    var expiry = null, expiryEstimated = true;
+    if (expiryStr) {
+      expiry = parseISO(expiryStr);
+      if (!expiry) return { error: "Check the V778 expiry date." };
+      if (expiry <= apply) return { error: "The V778 expiry date must be after your application date." };
+      expiryEstimated = false;
+    } else {
+      expiry = addYears(apply, RULES.retentionYears);
+    }
+
+    var docsFrom = addDays(apply, RULES.logbookMinDays);
+    var docsBy = addDays(apply, RULES.logbookMaxDays);
+    var renewOpens = addDays(expiry, -RULES.renewWindowDays);
+
+    return {
+      method: method === "post" ? "post" : "online",
+      apply: apply,
+      isFuture: apply > today,
+      docsFrom: docsFrom,
+      docsBy: docsBy,
+      safeCollection: docsBy,
+      overdue: today > docsBy,
+      expiry: expiry,
+      expiryEstimated: expiryEstimated,
+      renewOpens: renewOpens
+    };
+  }
+
+  // ---------- Calendar ----------
+  function icsEscape(s) { return String(s).replace(/\\/g, "\\\\").replace(/;/g, "\\;").replace(/,/g, "\\,").replace(/\n/g, "\\n"); }
+  function buildICS(plan, quoteUrl) {
+    var stamp = new Date().toISOString().replace(/[-:]/g, "").replace(/\.\d{3}/, "");
+    var events = [
+      { date: plan.docsBy, title: "Check your V778 and new log book have arrived",
+        body: "Your new log book (V5C) and V778 should have arrived by now. Don't book your scrap collection until you have both. If they haven't arrived, contact DVLA." },
+      { date: plan.docsBy, title: "Book your scrap collection (once you have your V778 and new log book)",
+        body: "Only book once both documents are in your hands. Get a quote: " + quoteUrl },
+      { date: plan.renewOpens, title: "Private plate: V778 renewal window opens",
+        body: "You can renew your V778 from today, up to its expiry on " + fmt(plan.expiry) + ". Renewing is free. If you miss the expiry date, you lose the plate permanently." + (plan.expiryEstimated ? " (Expiry estimated: check the date on your V778.)" : "") }
+    ];
+    var lines = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Scrap Car Comparison//Private plate planner//EN", "CALSCALE:GREGORIAN", "METHOD:PUBLISH"];
+    events.forEach(function (e, i) {
+      lines.push(
+        "BEGIN:VEVENT",
+        "UID:ppp-" + ymd(plan.apply) + "-" + i + "-" + Math.random().toString(36).slice(2, 10) + "@scrapcarcomparison.co.uk",
+        "DTSTAMP:" + stamp,
+        "DTSTART;VALUE=DATE:" + ymd(e.date),
+        "DTEND;VALUE=DATE:" + ymd(addDays(e.date, 1)),
+        "SUMMARY:" + icsEscape(e.title),
+        "DESCRIPTION:" + icsEscape(e.body),
+        "END:VEVENT"
+      );
+    });
+    lines.push("END:VCALENDAR");
+    return lines.join("\r\n") + "\r\n";
+  }
+  function googleCalUrl(date, title, details) {
+    var p = new URLSearchParams({
+      action: "TEMPLATE",
+      text: title,
+      dates: ymd(date) + "/" + ymd(addDays(date, 1)),
+      details: details
+    });
+    return "https://calendar.google.com/calendar/render?" + p.toString();
+  }
+
+  // ---------- Rendering ----------
+  function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
+
+  function renderPlan(plan, quoteUrl) {
+    var post = plan.method === "post";
+    var steps = [];
+
+    steps.push({
+      date: fmt(plan.apply),
+      title: plan.isFuture ? "You apply to take the plate off" : "You applied to take the plate off",
+      body: post
+        ? "Your plate comes off once DVLA receives and processes your application. Posting takes longer than applying online, so allow extra time."
+        : "If DVLA doesn’t need to inspect the car, the plate comes off straight away and the car gets its original registration back."
+    });
+    steps.push({
+      date: fmt(plan.docsFrom) + " to " + fmt(plan.docsBy),
+      title: "Your V778 and new log book should arrive",
+      body: "DVLA says the new log book (V5C) can take 4 to 6 weeks." + (post ? " By post, expect the later end, or later." : "")
+    });
+    steps.push({
+      date: "From " + fmt(plan.safeCollection),
+      title: "Book your scrap collection",
+      body: "Only book once you have both your V778 and the new log book. If you scrap the car before then, you lose the right to the plate."
+    });
+    steps.push({
+      date: fmt(plan.renewOpens),
+      title: "Your V778 renewal window opens",
+      body: "Renew for free from this date until " + fmt(plan.expiry) + (plan.expiryEstimated ? " (estimated: check the date on your V778)" : "") + ". If you miss the expiry date, you lose the plate permanently."
+    });
+
+    var html = "";
+    html += '<div class="ppp-key"><strong>Earliest likely date to book collection: ' + esc(fmt(plan.safeCollection)) + "</strong>";
+    html += "Wait until both your V778 and new log book are in your hands, even if that’s later than this date.</div>";
+
+    if (plan.overdue) {
+      html += '<p class="ppp-warn">It’s more than 6 weeks since this date. If your V778 or new log book still hasn’t arrived, contact DVLA before you book a collection.</p>';
+    }
+
+    html += '<ol class="ppp-timeline">';
+    steps.forEach(function (s) {
+      html += "<li><div class=\"ppp-step-date\">" + esc(s.date) + "</div>" +
+              "<div class=\"ppp-step-title\">" + esc(s.title) + "</div>" +
+              "<p class=\"ppp-step-body\">" + esc(s.body) + "</p></li>";
+    });
+    html += "</ol>";
+
+    var gUrl = googleCalUrl(plan.docsBy, "Check V778 and new log book, then book scrap collection",
+      "Only book your scrap collection once you have both your V778 and new log book. Get a quote: " + quoteUrl);
+    html += '<div class="ppp-actions">';
+    html += '<button type="button" class="ppp-btn" id="ppp-ics">Add reminders to my calendar</button>';
+    html += '<a class="ppp-btn ppp-btn-secondary" href="' + esc(gUrl) + '" target="_blank" rel="noopener">Add to Google Calendar</a>';
+    html += '<a class="ppp-btn ppp-btn-secondary" href="' + esc(quoteUrl) + '">Get a scrap quote</a>';
+    html += "</div>";
+    html += '<p class="ppp-small">“Add reminders to my calendar” downloads a file with three reminders that works with Apple, Outlook and Google calendars. ' +
+            "Dates are estimates based on GOV.UK guidance; DVLA’s actual timings can vary.</p>";
+    return html;
+  }
+
+  // ---------- Wire up (browser only) ----------
+  if (typeof document !== "undefined") {
+    var root = document.getElementById("ppp");
+    if (root) {
+      var form = document.getElementById("ppp-form");
+      var applyEl = document.getElementById("ppp-apply");
+      var expiryEl = document.getElementById("ppp-expiry");
+      var errEl = document.getElementById("ppp-error");
+      var out = document.getElementById("ppp-results");
+      var quoteUrl = root.getAttribute("data-quote-url") || "https://www.scrapcarcomparison.co.uk/";
+      var now = new Date();
+      applyEl.value = now.getFullYear() + "-" + String(now.getMonth() + 1).padStart(2, "0") + "-" + String(now.getDate()).padStart(2, "0");
+
+      form.addEventListener("submit", function (ev) {
+        ev.preventDefault();
+        var method = (form.querySelector('input[name="method"]:checked') || {}).value;
+        var plan = computePlan(applyEl.value, method, expiryEl.value);
+        if (plan.error) {
+          errEl.textContent = plan.error; errEl.hidden = false; out.hidden = true; return;
+        }
+        errEl.hidden = true;
+        out.innerHTML = renderPlan(plan, quoteUrl);
+        out.hidden = false;
+        document.getElementById("ppp-ics").addEventListener("click", function () {
+          var blob = new Blob([buildICS(plan, quoteUrl)], { type: "text/calendar;charset=utf-8" });
+          var a = document.createElement("a");
+          a.href = URL.createObjectURL(blob);
+          a.download = "private-plate-reminders.ics";
+          document.body.appendChild(a); a.click(); a.remove();
+          setTimeout(function () { URL.revokeObjectURL(a.href); }, 1000);
+        });
+        out.focus && out.setAttribute("tabindex", "-1");
+        out.focus && out.focus();
+      });
+    }
+  }
+
+  // Expose for tests (Node)
+  if (typeof module !== "undefined" && module.exports) {
+    module.exports = { computePlan: computePlan, buildICS: buildICS, parseISO: parseISO, addYears: addYears, fmt: fmt, renderPlan: renderPlan, googleCalUrl: googleCalUrl };
+  }
+})();
+</script>
+</body>
+</html>
